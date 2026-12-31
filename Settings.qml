@@ -33,7 +33,9 @@ SettingsPage {
         readonly property string selected: hover || focused
         readonly property int gap: page.plugin.s(5)
         readonly property int cellSize: Math.max(1, Math.min(page.plugin.s(58), Math.floor((width - gap * 5) / inventory.columns) - gap))
-        readonly property bool dim: trial.held || (trial.alive && trial.linger < 0.72)
+        // Let the whole animation play against a quiet grid. Selecting
+        // another tile brings its icon and caption back immediately.
+        readonly property bool dim: trial.alive && (trial.held || !selected || selected === playing)
         // Match the miniature's sky, sun and hills without opening a photo.
         readonly property var sample: [Art.palette["*"], Art.palette.b, Art.palette.Y, Art.palette.G, Art.palette.E]
 
@@ -43,8 +45,10 @@ SettingsPage {
         function play(kind, x, y) {
             rest.stop();
             const item = {kind: kind};
-            if (kind === "file")
+            if (kind === "file") {
                 item.accent = page.theme.mauve.toString();
+                item.mark = Math.floor(Math.random() * 64);
+            }
             trial.pick({items: [item], offset: [0, 0], palette: kind === "image" ? sample : null}, x, y);
             playing = kind;
         }

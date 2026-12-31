@@ -1,5 +1,5 @@
 {
-  "description": "A zipper opens on an archive, a video unrolls into film and a photo bursts into pixels. Try 35 drag effects here or use them in Ski and other Wayland apps on Hyprland with Lua.",
+  "description": "A ZIP unzips, a Markdown checklist ticks itself off and a photo bursts into pixels. Try 36 drag effects here or use them in Ski and other Wayland apps on Hyprland with Lua.",
   "play": "Click or drag an icon",
   "desktop": "Effects while dragging",
   "permissions": "Allow program execution and compositor access for desktop effects. The preview works without them.",
@@ -15,7 +15,8 @@
   "folderMusic": "Music folder",
   "folderDownloads": "Downloads folder",
   "folderPictures": "Pictures folder",
-  "text": "Text · TXT, MD, DOCX",
+  "text": "Text · TXT, DOCX, ODT",
+  "markdown": "Markdown · MD, MDX, RMD, QMD",
   "pdf": "PDF document",
   "sheet": "Spreadsheet · XLSX, CSV, ODS",
   "slides": "Presentation · PPTX, ODP",
@@ -45,5 +46,5 @@
   "calendar": "Calendar · ICS, ICAL",
   "key": "Key or certificate · PEM, CRT, KDBX",
   "map": "Map · GPX, KML, GEOJSON",
-  "file": "Other files · colour by extension"
+  "file": "Other files · pixel companions by extension"
 }

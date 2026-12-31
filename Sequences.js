@@ -3,6 +3,7 @@
 // Bounds include the detached pieces. Fit the whole action at pickup, not
 // individual sprites as they move: a clamped film frame would break the strip.
 const scenes = {
+    markdown: { count: 6, radius: 34, top: 37, bottom: 28, life: 1.58 },
     archive: { count: 11, radius: 46, top: 36, bottom: 69, life: 0.94 },
     video:   { count: 4, radius: 50, top: 26, bottom: 41, life: 1.36 },
     audio:   { count: 5, radius: 44, top: 84, bottom: 16, life: 1.34 },
@@ -65,6 +66,34 @@ function advance(f, bit, dt) {
     let sprite, x = 0, y = 0, scale = 1, fold = 1, rotation = 0
     let opacity = Math.min(1, (f.life - t) * 5)
     switch (f.kind) {
+    case "markdown": {
+        // Write the heading and two tasks from a fixed left margin. Check
+        // each box only after its line is complete, even on a delayed frame.
+        const row = Math.floor(i / 2)
+        const age = t - row * 0.18
+        const rise = ease((t - 1.12) / 0.46)
+        y = (row - 1) * 16 - 10 * rise
+        if (i % 2) {
+            const ink = ease((age - 0.06) / 0.28)
+            const length = (row === 0 ? 32 : row === 1 ? 25 : 19) * ink
+            sprite = row ? "mdLine" : "mdTitle"
+            x = -7 + length / 2
+            scale = Math.max(0.01, length / 12)
+            fold = 1 / scale
+            opacity *= ink
+        } else {
+            const tick = age - 0.42 - row * 0.1
+            const enter = ease(age / 0.15)
+            sprite = !row ? "heading" : tick < 0 ? "taskBox" : "taskDone"
+            x = -19
+            scale = 0.65 + 0.35 * enter
+            if (row && tick >= 0 && tick < 0.2)
+                scale += 0.28 * Math.sin(tick * Math.PI / 0.2)
+            if (row)
+                opacity *= enter
+        }
+        break
+    }
     case "archive": {
         const pull = 48 * ease((t - 0.06) / 0.58) - 24
         if (i < 6) {

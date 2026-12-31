@@ -23,6 +23,22 @@ function spread(bits, field) {
     return Math.max(...values) - Math.min(...values);
 }
 
+test('Markdown writes from the left, checks tasks in order and leaves the cursor clear', () => {
+    const short = at('markdown', 0.19).find(b => b.sprite === 'mdTitle');
+    const long = at('markdown', 0.46).find(b => b.sprite === 'mdTitle');
+    assert.ok(short.scale < long.scale);
+    assert.ok(Math.abs((short.x - 6 * short.scale) - (long.x - 6 * long.scale)) < 1e-8);
+    const tasks = t => at('markdown', t).filter(b => b.sprite.startsWith('task')).map(b => b.sprite);
+    assert.deepEqual(tasks(0.54), ['taskBox', 'taskBox']);
+    assert.deepEqual(tasks(0.85), ['taskDone', 'taskBox']);
+    assert.deepEqual(tasks(1.1), ['taskDone', 'taskDone']);
+    for (const bit of at('markdown', 1.1, [159, 2, 1, 160, 104])) {
+        assert.ok(bit.x + 8 + 6 * bit.scale < 159 - 24);
+        assert.ok(bit.y >= 0 && bit.y + 16 <= 104);
+    }
+    assert.deepEqual(at('markdown', 2), []);
+});
+
 test('zipper parts behind the pull before papers spill out', () => {
     const start = at('archive', 0);
     const mid = at('archive', 0.35);

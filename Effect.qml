@@ -18,11 +18,10 @@ Item {
     property real vx: 0
     property real vy: 0
     property real sinceLast: 0
-    property real linger: 0
 
     function pick(item, x, y) {
         dust.beginGesture();
-        travel = sinceLast = linger = vx = vy = 0;
+        travel = sinceLast = vx = vy = 0;
         material = item;
         centerX = x + item.offset[0];
         centerY = y + item.offset[1];
@@ -77,7 +76,6 @@ Item {
             const moving = Date.now() - lastMove <= 80;
             dust.shed(material, centerX, centerY, Math.round(2 * density), moving ? vx : 0, moving ? vy : 0, null);
         }
-        linger = 0;
     }
 
     function clear() {
@@ -89,7 +87,6 @@ Item {
     function advance(dt) {
         const flying = dust.advance(dt);
         if (!held) {
-            linger += dt;
             if (!flying)
                 clear();
             return;

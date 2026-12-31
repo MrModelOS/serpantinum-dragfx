@@ -128,6 +128,79 @@ var sprites = {
         "#oxxxxxxxxx+#",
         ".###########."
     ],
+    markdown: [
+        ".##############.",
+        "#bBBBBBBBBBBBBU#",
+        "#BUUUUUUUUUUUUu#",
+        "#uWWuuuWWuuWWuu#",
+        "#uWWWuWWWuuWWuu#",
+        "#uWWWWWWWuuWWuu#",
+        "#uWWuWuWWuuWWuu#",
+        "#uWWuuuWWWWWWWW#",
+        "#uWWuuuWWuWWWWu#",
+        "#uWWuuuWWuuWWuu#",
+        "#uuuuuuuuuuuuuu#",
+        ".##############."
+    ],
+    heading: [
+        "....##..##..",
+        "...#vb##vb#.",
+        "...#bB##bB#.",
+        ".##bB##bB##.",
+        "#bBBBBBBBBB#",
+        "#UUUBUUBUUU#",
+        ".##BU##BU##.",
+        "..#BU##BU#..",
+        ".##BU##BU##.",
+        "#BBBBBBBBBB#",
+        "#UUBUUBUUUU#",
+        ".#BU##BU##..",
+        ".#UU##UU#...",
+        "..##..##...."
+    ],
+    emphasis: [
+        "....####....",
+        ".##.#yY#.##.",
+        "#yY##yY##yY#",
+        "#OYyyyyyyYO#",
+        ".#OYYYYYYO#.",
+        "..#YYYYYY#..",
+        ".#OYYYYYYO#.",
+        "#OYyyyyyyYO#",
+        "#YO##YY##OY#",
+        ".##.#YO#.##.",
+        "....####...."
+    ],
+    taskBox: [
+        ".##########.",
+        "#oooooooooo#",
+        "#o########o#",
+        "#o#======#o#",
+        "#o#======#o#",
+        "#o#======#o#",
+        "#o#======#o#",
+        "#o#======#o#",
+        "#o#======#o#",
+        "#o########o#",
+        "#oooooooooo#",
+        ".##########."
+    ],
+    taskDone: [
+        ".##########.",
+        "#cCCCCCCCCt#",
+        "#CEEEEEEEEe#",
+        "#CEEEEEEWWe#",
+        "#CEEEEEWWEe#",
+        "#CEWEEWWEEe#",
+        "#CEWWWWEEEe#",
+        "#CEEWWEEEEe#",
+        "#CEEEEEEEEe#",
+        "#CEEEEEEEEe#",
+        "#teeeeeeeee#",
+        ".##########."
+    ],
+    mdTitle: ["############", "#bbbbbbbbbb#", "#BBBBBBBBBB#", "############"],
+    mdLine: ["############", "#oooooooooo#", "#xxxxxxxxxx#", "############"],
     page: [
         "#######..",
         "#WWWWWx#.",
@@ -1273,12 +1346,40 @@ var sprites = {
     ]
 }
 
+// Each pair of bits picks ears, eyes or feet. Cache at most 64 tiny
+// designs, independent of how many file extensions pass through the shell.
+const ears = [
+    [".##........##.", ".#W#......#W#.", ".#**######**#.", ".#W*********#."],
+    ["......##......", ".....#WW#.....", "..####**####..", ".#W*********#."],
+    ["..##......##..", "...##....##...", "..##########..", ".#W*********#."],
+    ["...###..###...", "..#*W*##*W*#..", "..#********#..", ".#W*********#."]
+]
+const faces = [
+    ["#W***********#", "#**##****##**#", "#**##****##**#", "#************#"],
+    ["#W***********#", "#**########**#", "#**#WW##WW#**#", "#***######***#"],
+    ["#W***********#", "#***#****#***#", "#**#*#**#*#**#", "#************#"],
+    ["#W***####****#", "#***#WW###***#", "#***#W####***#", "#****####****#"]
+]
+const feet = [
+    [".#****##****#.", ".##********##.", "..###****###..", "..#*######*#..", "..##......##.."],
+    [".#**********#.", "..#********#..", "...#******#...", "....#****#....", ".....####....."],
+    ["#****#**#****#", ".#**********#.", "..##**##**##..", ".#**##..##**#.", ".###......###."],
+    [".#**********#.", "..#***##***#..", "...##****##...", "....##**##....", "......##......"]
+]
+const badges = []
+function badge(mark) {
+    if (!badges[mark])
+        badges[mark] = ears[mark >> 4].concat(faces[(mark >> 2) & 3], feet[mark & 3])
+    return badges[mark]
+}
+
 var families = {
     folder: ["folder", "pocket", "page", "curl"],
     folderMusic: ["folderMusic", "note", "eighth", "audio", "note"],
     folderDownloads: ["folderDownloads", "down", "down", "down"],
     folderPictures: ["folderPictures", "patch", "image", "patch"],
     text: ["text", "page", "curl"],
+    markdown: ["markdown", "heading", "page", "emphasis", "taskDone"],
     pdf: ["pdf", "ribbon", "page"],
     sheet: ["sheet", "bars"],
     slides: ["slides", "pie", "bars"],

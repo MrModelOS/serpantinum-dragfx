@@ -3,7 +3,7 @@
 // A loose page should keep falling after the much heavier folder has gone.
 // Distances below are logical pixels before the shell's UI scale.
 const paths = {
-    folder: "file", text: "paper", pdf: "paper", book: "file", sheet: "file",
+    folder: "file", text: "paper", markdown: "paper", pdf: "paper", book: "file", sheet: "file",
     slides: "flip", archive: "hop", image: "snapshot", paint: "drop", vector: "arc",
     audio: "music", video: "flip", subtitles: "bubble", code: "type", config: "wheel",
     data: "stack", font: "type", model: "hop", print: "coil", link: "arc", mail: "plane",
@@ -16,8 +16,9 @@ const details = {
     page: "paper", curl: "paper", spread: "paper", ribbon: "paper", stamp: "paper",
     pie: "wheel", bars: "stack", zipper: "rain", sun: "bubble", play: "arc",
     nodes: "arc", tile: "stack", heart: "bubble", potion: "hop", pin: "rain",
-    flower: "music", check: "bubble", lock: "hop", tag: "file", filament: "coil",
-    note: "music", eighth: "music", down: "rain", image: "snapshot", cat: "cat",
+    heading: "glyph", emphasis: "bubble", taskDone: "bubble",
+    flower: "music", check: "bubble", lock: "hop", tag: "leap", filament: "coil",
+    note: "music", eighth: "music", down: "rain", image: "snapshot", cat: "leap",
     wire: "hop", facet: "tumble", soil: "tumble", chip: "tumble", leaf: "leaf",
     pixel: "pixel", drop: "drop", brackets: "glyph", syntax: "glyph", semi: "glyph",
     bold: "glyph", serif: "glyph", script: "glyph", type: "glyph"
@@ -25,7 +26,7 @@ const details = {
 const life = {
     paper: 1.94, file: 1.34, music: 1.48, hop: 1.16, snapshot: 1.24, drop: 0.94,
     arc: 0.93, flip: 1.06, bubble: 1.22, type: 0.99, wheel: 1.15, stack: 0.94,
-    coil: 1.26, plane: 1.42, rain: 1.01, cat: 1.48, tumble: 1.08, leaf: 1.86,
+    coil: 1.26, plane: 1.42, rain: 1.01, leap: 1.48, tumble: 1.08, leaf: 1.86,
     pixel: 0.83, glyph: 1.21
 }
 
@@ -145,7 +146,7 @@ function advance(f, bit, dt, width = Infinity, height = Infinity) {
         tilt += f.side * 115 * t
         break
     }
-    case "cat": {
+    case "leap": {
         const leap = Math.abs(Math.sin(t * Math.PI * 2))
         x += f.side * 43 * t
         y += 61 * t * t - 40 * leap * (1 - t * 0.5)

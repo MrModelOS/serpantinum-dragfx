@@ -77,7 +77,8 @@ Item {
         bit.staged = staged;
         bit.tint = item.accent || tintFor(item.kind, index);
         bit.photo = item.kind === "image" && !item.accent ? index : -1;
-        bit.pattern = primary && item.pattern ? item.pattern : null;
+        // Keep the user's icon on the file; its companion flies separately.
+        bit.pattern = primary ? item.pattern || null : item.mark !== undefined ? Art.badge(item.mark) : null;
         bit.icon = primary && item.icon ? item.icon : "";
         return bit;
     }

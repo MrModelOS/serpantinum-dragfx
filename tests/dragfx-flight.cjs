@@ -20,7 +20,7 @@ test('loose sheets drift down and bank after the heavier folder lands', () => {
     const folder = flight('folder');
     const bit = {};
     assert.equal(advance(folder, bit, 1.5), false);
-    for (const paper of [flight('text'), flight('folder', 'page')]) {
+    for (const paper of [flight('text'), flight('markdown'), flight('folder', 'page')]) {
         const start = {}, mid = {}, end = {};
         advance(paper, start, 0);
         advance(paper, mid, 0.75);
@@ -76,7 +76,8 @@ test('folder motifs rise, rain, float or hop; tiny previews keep fragments cente
 
     for (const [kind, sprite] of [
         ['blender', 'wire'], ['blender', 'facet'], ['voxel', 'chip'], ['voxel', 'soil'],
-        ['voxel', 'leaf'], ['image', 'pixel'], ['folderMusic'], ['folderDownloads'], ['folderPictures']
+        ['voxel', 'leaf'], ['image', 'pixel'], ['folderMusic'], ['folderDownloads'], ['folderPictures'],
+        ['markdown', 'heading'], ['markdown', 'emphasis'], ['markdown', 'taskDone'], ['file', 'tag']
     ]) {
         const f = flight(kind, sprite), bit = {};
         for (const dt of [0, 0.4]) {

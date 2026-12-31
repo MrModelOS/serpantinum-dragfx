@@ -9,7 +9,7 @@ import stat
 
 
 _KINDS = frozenset("""
-    folder folderMusic folderDownloads folderPictures text pdf sheet slides book
+    folder folderMusic folderDownloads folderPictures text markdown pdf sheet slides book
     archive image paint vector audio video subtitles code config data font model
     blender voxel print link mail app package disk game torrent calendar key map file
 """.split())

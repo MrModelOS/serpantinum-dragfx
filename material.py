@@ -18,23 +18,25 @@ def _index(groups):
 
 # Prefer the creative format to its container (e.g. Krita, OOXML and 3MF are ZIPs).
 EXTENSIONS = _index({
-    "text": "txt log md markdown rst rtf odt ott doc docx docm dotx pages wps org tex adoc nfo",
+    "text": "txt text log rst rtf odt ott doc docx docm dotx pages wps org tex adoc asciidoc typ nfo",
+    "markdown": "md markdown mdx mdown mdwn mkd mkdn mkdown mdtxt mdtext rmd qmd livemd",
     "pdf": "pdf",
     "sheet": "csv tsv ods ots xls xlsx xlsm xlsb numbers",
     "slides": "odp otp ppt pptx pptm pps ppsx",
     "book": "epub mobi azw azw3 fb2 djvu djv cbz cbr chm",
-    "archive": "zip 7z tar gz bz2 zst tgz tbz tbz2 txz xz rar cab lz lz4 lzma br arj ace cpio",
+    "archive": "zip 7z tar gz bz2 zst tgz tbz tbz2 txz tzst tlz xz rar cab lz lz4 lzma br arj ace cpio lzh zipx",
     "image": "png jpg jpeg jpe jfif webp gif bmp avif heic heif tiff tif ico jxl dng nef arw cr2 cr3 raf exr hdr",
     "paint": "psd psb kra krz xcf ora clip sai sai2 procreate afphoto ase aseprite pdn csp",
     "vector": "svg svgz eps ai cdr odg fig sketch afdesign inkscape vsdx",
     "audio": "mp3 m4a aac wav ogg oga opus flac mid midi wma aiff aif alac ac3 mka flp als aup aup3 rpp mmp mmpz",
     "video": "mp4 webm mkv mov avi mpeg mpg m4v ogv flv wmv m2ts mts 3gp vob kdenlive prproj aep drp",
     "subtitles": "srt ass ssa vtt sub sbv scc lrc",
-    "code": ("c cpp cc cxx h hpp hxx cs py pyw sh bash zsh fish js mjs cjs ts jsx tsx css scss less "
-             "html htm vue svelte rs lua go sql qml java rb php swift kt kts dart ex exs pl r scala "
-             "hs zig nim asm glsl frag vert gd gdshader ipynb cmake gradle"),
-    "config": "conf config cfg ini toml yaml yml env properties prefs reg service socket plist",
-    "data": "json jsonl ndjson json5 xml db sqlite sqlite3 db3 parquet arrow feather hdf5 h5 npy npz dat",
+    "code": ("c cpp cc cxx h hh hpp hxx cs py pyw pyi sh bash zsh fish ps1 js mjs cjs ts cts jsx tsx css scss sass less "
+             "html htm xhtml vue svelte astro rs lua luau go sql qml java rb php swift kt kts dart ex exs pl r scala "
+             "hs zig nim asm glsl hlsl wgsl frag vert gd gdshader ipynb cmake gradle diff patch nix wat"),
+    "config": ("conf config cfg ini toml yaml yml env properties prefs reg service socket timer plist "
+               "jsonc code-workspace editorconfig csproj fsproj sln"),
+    "data": "json jsonl ndjson json5 xml db sqlite sqlite3 db3 parquet arrow feather hdf5 h5 npy npz dat avro bson msgpack",
     "font": "ttf ttc otf otc woff woff2 pfb pfa bdf pcf",
     "blender": "blend",
     "model": ("3mf obj stl gltf glb ply step stp fbx dae 3ds bbmodel usd usdz usda "
@@ -62,7 +64,8 @@ RASTERS = {"png", "jpg", "jpeg", "webp", "gif", "bmp"}
 
 MIMES = _index({
     "folder": "inode/directory",
-    "text": ("text/plain text/html text/markdown text/rtf application/rtf application/msword "
+    "markdown": "text/markdown text/x-markdown text/mdx text/x-mdx text/x-gfm text/x-r-markdown application/markdown",
+    "text": ("text/plain text/html text/rtf application/rtf application/msword "
              "application/vnd.oasis.opendocument.text application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
     "pdf": "application/pdf",
     "sheet": ("text/csv text/tab-separated-values application/vnd.ms-excel application/vnd.oasis.opendocument.spreadsheet "
@@ -75,7 +78,9 @@ MIMES = _index({
     "paint": "image/vnd.adobe.photoshop image/x-xcf image/openraster application/x-krita",
     "vector": "image/svg+xml image/svg+xml-compressed application/postscript application/vnd.oasis.opendocument.graphics",
     "subtitles": "text/vtt application/x-subrip text/x-ssa",
-    "code": "text/css text/javascript application/javascript text/x-python application/x-shellscript text/x-qml",
+    "code": ("text/css text/javascript application/javascript text/x-python application/x-shellscript text/x-qml "
+             "text/x-diff text/x-patch text/typescript text/x-typescript text/x-rust text/x-csrc text/x-c++src "
+             "application/x-ipynb+json application/x-nix"),
     "config": "application/toml application/yaml text/yaml text/x-ini",
     "data": "application/json application/xml text/xml application/vnd.sqlite3 application/x-sqlite3",
     "font": "application/font-woff application/x-font-ttf application/vnd.ms-opentype",
@@ -201,10 +206,11 @@ def _file_item(name, ext):
     if kind and kind != "file":
         return {"kind": kind}
 
-    # Only the hue depends on the suffix. Never construct an icon name from the offer.
-    hue = crc32(os.fsencode(ext)) % 360
-    rgb = hsv_to_rgb(hue / 360, 0.48, 0.96)
-    item = {"kind": "file", "accent": "#%02x%02x%02x" % tuple(round(c * 255) for c in rgb)}
+    # Send a colour and a six-bit sprite variant, never the offered suffix.
+    seed = crc32(os.fsencode(ext))
+    rgb = hsv_to_rgb((seed % 360) / 360, 0.48, 0.96)
+    item = {"kind": "file", "accent": "#%02x%02x%02x" % tuple(round(c * 255) for c in rgb),
+            "mark": seed >> 26}
     if icon:
         item["icon"] = icon
     return item
@@ -330,7 +336,7 @@ def describe(formats, urls):
         if kind:
             kinds.add(kind)
     for kind in ("paint", "blender", "vector", "image", "video", "audio", "model", "font", "link", "pdf",
-                 "book", "sheet", "slides", "calendar", "mail", "map", "key", "torrent",
+                 "markdown", "book", "sheet", "slides", "calendar", "mail", "map", "key", "torrent",
                  "subtitles", "print", "code", "config", "data", "package", "app", "disk",
                  "archive", "folder", "file", "text"):
         if kind in kinds:

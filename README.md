@@ -1,8 +1,8 @@
 # Drag FX for Serpantinum
 
-Drag a text document and little sheets of paper drift down. A ZIP opens along its seam, a movie unrolls into film, and a photo scatters into pixels. Drag several files to mix their trails. Your file manager still draws the original drag icon and handles the drop.
+Drag a text document and little sheets of paper drift down. A Markdown file writes a heading and checks off two tasks. A ZIP opens along its seam, a movie unrolls into film, and a photo scatters into pixels. Unknown extensions get a little pixel companion whose shape and colour depend on the extension. Drag several files to mix their trails. Your file manager still draws the original drag icon and handles the drop.
 
-![The 35 effects in the Drag FX gallery and the particle and photo controls](preview.webp)
+![The Drag FX gallery and the particle and photo controls](preview.webp)
 
 ## Install and try it
 
@@ -41,7 +41,7 @@ Built-in file types take precedence. Packs contain data only. See [packs.py](pac
 
 ## По-русски
 
-Откройте **Настройки → Плагины → Drag FX**. Нажмите на значок или потяните его, чтобы попробовать любой из 35 эффектов. Для галереи не нужны разрешения. Полка для работы плагина не требуется.
+Откройте **Настройки → Плагины → Drag FX**. Нажмите на значок или потяните его, чтобы попробовать любой из 36 эффектов. У Markdown появляется список задач, в котором по очереди ставятся галочки. У незнакомых расширений свой пиксельный спутник. Для галереи не нужны разрешения. Полка для работы плагина не требуется.
 
 Чтобы эффекты появлялись при переносе файлов, включите **Эффекты при перетаскивании** и разрешите `compositor` и `exec`. Нужны Serpantinum 2.8.0 или новее, Hyprland с Lua и Python 3. Плагин видит только переносы через Wayland. Попробуйте перетащить в Ski документ, архив или несколько разных файлов.
 

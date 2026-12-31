@@ -15,7 +15,8 @@ sys.path.pop(0)
 class DragVisuals(unittest.TestCase):
     def test_document_and_creative_formats(self):
         for kind, suffixes in {
-            "text": "md docx odt", "pdf": "PDF", "sheet": "csv xlsx", "slides": "pptx odp",
+            "text": "txt docx odt typ", "markdown": "md MD Markdown mdx mdown mkdn Rmd qmd md.part",
+            "pdf": "PDF", "sheet": "csv xlsx", "slides": "pptx odp",
             "book": "epub fb2", "archive": "TAR.GZ zip", "image": "heic", "paint": "kra psd xcf",
             "vector": "SvG ai", "audio": "ogg flp", "video": "mkv kdenlive", "subtitles": "srt",
             "code": "qml rs", "config": "conf toml", "data": "json sqlite", "font": "woff2",
@@ -30,6 +31,19 @@ class DragVisuals(unittest.TestCase):
                 with self.subTest(suffix=suffix):
                     url = "file:///Minato-PETG-0.2mm-9h12m." + suffix
                     self.assertEqual(describe({b"text/plain", b"text/uri-list"}, [url]), ([{"kind": kind}], None))
+
+    def test_markdown_and_plain_text_keep_separate_trails(self):
+        items, path = describe({b"text/plain"}, ["file:///notes.txt", "file:///README%2EmD", "file:///draft.mdx"])
+        self.assertEqual(items, [{"kind": "text"}, {"kind": "markdown"}])
+        self.assertIsNone(path)
+        for mime in (b"text/markdown; charset=UTF-8", b"text/x-markdown", b"text/mdx"):
+            self.assertEqual(describe({b"text/plain", b"text/html", mime}, []), ([{"kind": "markdown"}], None))
+
+    def test_source_patches_and_project_settings_are_not_generic_files(self):
+        items, _ = describe(set(), ["file:///update.patch", "file:///view.wgsl", "file:///api.pyi",
+                                    "file:///ui.code-workspace", "file:///settings.jsonc", "file:///src.TZST"])
+        self.assertEqual(items, [{"kind": "code"}, {"kind": "config"}, {"kind": "archive"}])
+        self.assertEqual(describe({b"text/plain", b"text/x-diff"}, []), ([{"kind": "code"}], None))
 
     def test_directories_hidden_files_and_symlinks(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, XDG_CONFIG_HOME=tmp):
@@ -146,7 +160,7 @@ class DragVisuals(unittest.TestCase):
             self.assertEqual(items[2].get("icon"), "studio-notebook")
             scenes, _ = describe(set(), ["file:///sample.orbscene"])
             self.assertEqual(scenes[0].get("icon"), "application-x-orbit-scene")
-            self.assertEqual(set(items[2]), {"kind", "accent", "icon"})
+            self.assertEqual(set(items[2]), {"kind", "accent", "icon", "mark"})
             self.assertEqual(items[2]["kind"], "file")
             self.assertRegex(items[2]["accent"], r"^#[0-9a-f]{6}$")
             for suffix in ("pathattack", "uriattack", "unsafe", "secretext", "notregistered", "xxx%22%3Binject"):
@@ -157,12 +171,14 @@ class DragVisuals(unittest.TestCase):
                     self.assertRegex(first[0]["accent"], r"^#[0-9a-f]{6}$")
                     if suffix == "secretext":
                         self.assertEqual(first[0].get("icon"), "application-x-private")
-                        self.assertEqual(set(first[0]), {"kind", "accent", "icon"})
+                        self.assertEqual(set(first[0]), {"kind", "accent", "icon", "mark"})
                     else:
-                        self.assertEqual(set(first[0]), {"kind", "accent"})
+                        self.assertEqual(set(first[0]), {"kind", "accent", "mark"})
                     self.assertEqual(describe(set(), ["file:///other." + suffix.upper()]), (first, None))
             mixed, _ = describe(set(), ["file:///a.secretext", "file:///b.secretext", "file:///a.notregistered"])
             self.assertEqual(len(mixed), 2)
+            self.assertNotEqual(mixed[0]["mark"], mixed[1]["mark"])
+            self.assertTrue(all(0 <= item["mark"] < 64 for item in mixed))
 
     def test_prefers_specific_offers_to_text_without_interpreting_private_binary_formats(self):
         for mime, kind in [(b"image/png", "image"), (b"image/svg+xml", "vector"), (b"application/pdf", "pdf"),

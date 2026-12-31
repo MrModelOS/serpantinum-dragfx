@@ -50,6 +50,14 @@ class DragPacks(unittest.TestCase):
         self.assertEqual(describe(set(), ["file://other/private.untrustedphoto"]), ([{"kind": "file"}], None))
         self.assertEqual(describe({b"application/x-untrustedphoto"}, []), ([], None))
 
+    def test_custom_checklist_keeps_native_markdown_reserved(self):
+        self.write_pack("notes.json", [
+            {"extensions": ["md"], "effect": "image"},
+            {"extensions": ["fieldnotes"], "effect": "markdown", "color": "#1188FF"},
+        ])
+        self.assertEqual(describe(set(), ["file:///README.md", "file:///test.fieldnotes"]),
+                         ([{"kind": "markdown"}, {"kind": "markdown", "accent": "#1188FF"}], None))
+
     def test_first_valid_rule_wins_until_restart(self):
         self.write_pack("later.json", [{"extensions": ["orbitfx"], "effect": "folderMusic"}])
         self.write_pack("first.json", [
