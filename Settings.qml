@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import qs.reusables
 import qs.sdk
 import "Sprites.js" as Art
 
@@ -9,10 +10,18 @@ SettingsPage {
     readonly property var theme: plugin.theme
     readonly property var main: plugin.main
     readonly property string problem: main && main.desktopEnabled && !main.ready ? main.status : ""
+    spacing: page.plugin.s(6)
+
+    component OptionRow: SettingsRow {
+        searchable: false
+        wrapText: true
+        baseColor: Qt.alpha(page.theme.surface1, 0.35)
+    }
 
     Rectangle {
         id: field
         Layout.fillWidth: true
+        Layout.bottomMargin: page.spacing
         implicitHeight: inventory.implicitHeight + page.plugin.s(48) + caption.implicitHeight
         radius: page.theme.borderRadius
         color: page.theme.mantle
@@ -86,7 +95,6 @@ SettingsPage {
                     }
                     radius: Math.min(page.theme.borderRadius, width * 0.17)
                     color: hot ? page.theme.surface1 : Qt.tint(page.theme.base, Qt.alpha(page.theme.surface1, 0.23))
-                    border.color: hot ? page.theme.mauve : "transparent"
                     activeFocusOnTab: true
                     Accessible.name: page.plugin.t(modelData)
                     Accessible.role: Accessible.Button
@@ -171,29 +179,14 @@ SettingsPage {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: page.plugin.s(12)
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: page.plugin.s(3)
-            PluginText {
-                Layout.fillWidth: true
-                text: page.plugin.t("desktop")
-                wrapMode: Text.Wrap
-            }
-            PluginText {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: page.problem ? page.plugin.t(page.problem) : ""
-                color: page.theme.subtext1
-                font.pixelSize: page.plugin.s(11)
-                wrapMode: Text.Wrap
-            }
-        }
+    OptionRow {
+        id: desktopRow
+        title: page.plugin.t("desktop")
+        description: page.problem ? page.plugin.t(page.problem) : ""
+
         PluginSwitch {
             plugin: page.plugin
-            Accessible.name: page.plugin.t("desktop")
+            Accessible.name: desktopRow.title
             Binding on checked { value: !!page.main?.desktopEnabled }
             onToggled: value => {
                 if (value && page.plugin.setting("particles", 2) === 0)
@@ -202,50 +195,32 @@ SettingsPage {
             }
         }
     }
-    RowLayout {
-        Layout.fillWidth: true
+    OptionRow {
+        id: densityRow
         visible: !!page.main?.desktopEnabled
-        PluginText {
-            Layout.fillWidth: true
-            text: page.plugin.t("particles")
-            wrapMode: Text.Wrap
-        }
+        title: page.plugin.t("particles")
+
         PluginDropdown {
-            Layout.preferredWidth: Math.min(implicitWidth, Math.round(page.width * 0.44))
+            Layout.fillWidth: densityRow.stacked
             plugin: page.plugin
             settingKey: "particles"
             values: [1, 2, 3]
             options: ["soft", "normal", "lively"].map(key => page.plugin.t(key))
             defaultValue: 2
             fuzzySearch: false
-            Accessible.name: page.plugin.t("particles")
+            Accessible.name: densityRow.title
         }
     }
-    RowLayout {
-        Layout.fillWidth: true
+    OptionRow {
+        id: photosRow
         visible: !!page.main?.desktopEnabled
-        spacing: page.plugin.s(12)
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: page.plugin.s(3)
-            PluginText {
-                Layout.fillWidth: true
-                text: page.plugin.t("photos")
-                wrapMode: Text.Wrap
-            }
-            PluginText {
-                Layout.fillWidth: true
-                color: page.theme.subtext1
-                font.pixelSize: page.plugin.s(11)
-                text: page.plugin.t("local")
-                wrapMode: Text.Wrap
-            }
-        }
+        title: page.plugin.t("photos")
+        description: page.plugin.t("local")
         PluginSwitch {
             plugin: page.plugin
             settingKey: "photos"
             defaultValue: false
-            Accessible.name: page.plugin.t("photos")
+            Accessible.name: photosRow.title
         }
     }
     Component.onDestruction: if (main) main.trying = false
